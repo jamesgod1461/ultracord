@@ -1,0 +1,263 @@
+/**
+ * @name Liquid Glass
+ * @description iOS-style Liquid Glass over the dusk wallpaper with live GPU blur, specular refraction sheen, and frosted glass panels.
+ * @author James God
+ * @tags nature, see-through
+ * @version 3.0.0
+ * @mode dark
+ * @source https://github.com/CapnKitten/BetterDiscord/blob/master/Themes/Translucence/css/source.css
+ * @license MIT, Copyright (c) CapnKitten (base), James God (Liquid Glass v3.0.0)
+ * @image liquid-glass-dusk.jpg
+ * @param accent color #52c8f5 Accent
+ * @param blur number 9 0..24 Wallpaper blur
+ * @param brightness number 0.90 0.50..1.20 Brightness
+ * @param contrast number 1.05 0.80..1.40 Contrast
+ * @param saturation number 1.35 0.80..1.80 Saturation
+ * @param refraction number 1 0..2 Glass refraction
+ * @param sheen number 1 0..2 Specular sheen
+ * @param scrim number 1 0..1.5 Readability scrim
+ * @param corners number 1.4 0..2.5 Corner rounding
+ * @param watermark switch on Watermark
+ */
+
+:root {
+  --app-frame-background: rgb(0 0 0 / 0%);
+
+  /* --- BROAD SURFACES & GLASS TRANSLUCENCY --- */
+  --bg-tertiary: rgb(10 14 23 / 24%);
+  --bg-secondary: rgb(15 20 26 / 24%);
+  --bg-primary: rgb(15 20 26 / 14%);
+  --bg-elevated: rgb(17 22 29 / 86%);
+  --modal-background: rgb(17 22 29 / 90%);
+  --modal-footer-background: rgb(15 20 26 / 72%);
+
+  /* --- ACCENT & SEMANTIC TOKENS --- */
+  --accent-color: var(--param-accent);
+  --text-normal: #ffffff;
+  --text-muted: #d1dce8;
+  --ui-border-color: rgb(255 255 255 / 22%);
+  --radius-scale: var(--param-corners);
+
+  /* --- EXPLICIT MANA OVERRIDES --- */
+  --background-secondary-alt: rgb(14 19 27 / 32%);
+  --card-background-default: rgb(255 255 255 / 9%);
+  --card-primary-bg: rgb(255 255 255 / 9%);
+  --card-secondary-bg: rgb(255 255 255 / 6%);
+  --chat-input-container-background: rgb(255 255 255 / 12%);
+  --channeltextarea-background: rgb(255 255 255 / 12%);
+  --input-background-default: rgb(255 255 255 / 12%);
+  --input-border-default: rgb(255 255 255 / 26%);
+
+  --background-modifier-hover: rgb(255 255 255 / 9%);
+  --background-modifier-active: rgb(255 255 255 / 13%);
+  --background-modifier-selected: rgb(255 255 255 / 16%);
+  --background-modifier-accent: rgb(255 255 255 / 22%);
+
+  --button-filled-brand-background: var(--param-accent);
+  --button-filled-brand-text: #000000;
+  --control-primary-background-default: var(--param-accent);
+  --control-primary-text-default: #000000;
+  --text-brand: var(--param-accent);
+  --icon-brand: var(--param-accent);
+  --text-link: var(--param-accent);
+  --mention-foreground: var(--param-accent);
+  --mention-background: rgb(82 200 245 / 25%);
+
+  --text-default: #ffffff;
+  --text-strong: #ffffff;
+  --text-subtle: #b8c4d4;
+  --header-primary: #ffffff;
+  --header-secondary: #d9e2ec;
+  --channels-default: #d4dde7;
+  --interactive-text-default: #dbe3ec;
+  --interactive-text-hover: #f5f8fc;
+  --interactive-text-active: #ffffff;
+  --interactive-text-muted: #7f8c9b;
+  --app-border-frame: rgb(255 255 255 / 26%);
+
+  /* --- ELEMENT RULE PALETTE --- */
+  --glass-rim: rgb(255 255 255 / 34%);
+  --glass-rim-subtle: rgb(255 255 255 / 14%);
+  --glass-msg-bg: rgb(19 24 32 / 20%);
+  --glass-msg-hover: rgb(28 34 44 / 32%);
+  --glass-panel-bg: rgb(19 24 32 / 34%);
+  --glass-composer-bg: rgb(255 255 255 / 12%);
+  --glass-watermark: rgb(255 255 255 / 36%);
+}
+
+/* --- GPUI ELEMENT RULES (Sunbird 0.8.2+) --- */
+#sidebar-nav {
+  background: rgb(15 20 26 / 24%);
+  border: 1dpx solid var(--glass-rim-subtle);
+  border-radius: 20px;
+}
+
+#user-panels {
+  background: var(--glass-panel-bg);
+  border: 1dpx solid var(--glass-rim);
+  border-radius: 18px;
+  margin: 6px;
+}
+
+#channel-header {
+  border-bottom-width: 1dpx;
+  border-color: var(--glass-rim-subtle);
+}
+
+#chat-pane {
+  background: rgb(15 20 26 / 14%);
+  border-radius: 20px;
+}
+
+#chat-item {
+  background: var(--glass-msg-bg);
+  border-radius: 12px;
+}
+
+#chat-item:hover {
+  background: var(--glass-msg-hover);
+}
+
+#composer-backing {
+  background: var(--glass-composer-bg);
+  border: 1dpx solid var(--glass-rim);
+  border-radius: 24px;
+  margin: 8px 14px 12px 14px;
+}
+
+#dm-list {
+  border-radius: 14px;
+}
+
+#dm-list:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+#member-list {
+  border-left-width: 1dpx;
+  border-color: var(--glass-rim-subtle);
+}
+
+#title-bar::after {
+  content: "LIQUID GLASS · JAMES GOD";
+  color: var(--glass-watermark);
+  font-size: 11px;
+  font-weight: 600;
+  opacity: var(--param-watermark);
+  padding-left: 88px;
+  padding-top: 5px;
+}
+
+@shader background {
+  const TAU: f32 = 6.2831853;
+
+  fn hash21(p: vec2f) -> f32 {
+    return fract(sin(dot(p, vec2f(127.1, 311.7))) * 43758.5453);
+  }
+
+  fn noise(p: vec2f) -> f32 {
+    let i = floor(p);
+    let f = fract(p);
+    let u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash21(i), hash21(i + vec2f(1.0, 0.0)), u.x),
+      mix(hash21(i + vec2f(0.0, 1.0)), hash21(i + vec2f(1.0, 1.0)), u.x),
+      u.y,
+    );
+  }
+
+  fn adjust_color(c: vec3f, sat: f32, bright: f32, cont: f32) -> vec3f {
+    let luma = dot(c, vec3f(0.2126, 0.7152, 0.0722));
+    var out = mix(vec3f(luma), c, sat);
+    out *= bright;
+    out = (out - vec3f(0.5)) * cont + vec3f(0.5);
+    return clamp(out, vec3f(0.0), vec3f(1.0));
+  }
+
+  @fragment
+  fn main(@builtin(position) pos: vec4f) -> @location(0) vec4f {
+    let res = max(sunbird.resolution, vec2f(1.0));
+    let screen = pos.xy / res;
+    let t = sunbird.time;
+
+    // Cover-fit UVs for the 1080p dusk wallpaper, plus subtle SVG-style liquid refraction.
+    var uv = sunbird_cover(pos.xy);
+    let refract_amt = sunbird.param.refraction * 0.0045;
+    if (refract_amt > 0.0) {
+      let n_uv = screen * vec2f(4.5, 3.0) + vec2f(t * 0.02, -t * 0.015);
+      let dx = noise(n_uv) - 0.5;
+      let dy = noise(n_uv + vec2f(19.3, 7.1)) - 0.5;
+      let m_delta = (pos.xy - sunbird.mouse) / max(res.y, 1.0);
+      let m_dist = length(m_delta);
+      let m_dir = select(vec2f(0.0), m_delta / max(m_dist, 0.0001), m_dist > 0.0001);
+      let lens = exp(-m_dist * m_dist * 14.0) * 0.012 * sunbird.param.refraction;
+      uv += vec2f(dx, dy) * refract_amt - m_dir * lens;
+    }
+
+    // 12-tap Golden-angle disc blur matching --app-blur (screen-pixel accurate).
+    let blur_px = sunbird.param.blur * sunbird.scale;
+    var col = sunbird_image(uv).rgb;
+    if (blur_px > 0.25) {
+      let img_size = sunbird_image_size();
+      let cover_scale = max(res.x / img_size.x, res.y / img_size.y);
+      let radius = blur_px / (img_size * cover_scale);
+      var acc = col;
+      let GOLDEN: f32 = 2.3999632;
+      for (var i: i32 = 1; i <= 12; i++) {
+        let fi = f32(i);
+        let r = sqrt(fi / 12.0);
+        let a = fi * GOLDEN;
+        let offset = vec2f(cos(a), sin(a)) * r * radius;
+        acc += sunbird_image(uv + offset).rgb;
+      }
+      col = acc / 13.0;
+    }
+
+    // Match --liquid-glass-saturation, --app-backdrop-brightness, --app-backdrop-contrast.
+    col = adjust_color(
+      col,
+      sunbird.param.saturation,
+      sunbird.param.brightness,
+      sunbird.param.contrast,
+    );
+
+    // Dusk sky-band readability scrim (mirrors --chat-readability-scrim).
+    let scrim_amt = sunbird.param.scrim;
+    if (scrim_amt > 0.0) {
+      let sky_dist = length((screen - vec2f(0.72, 0.34)) / vec2f(0.68, 0.42));
+      let radial_scrim = (1.0 - smoothstep(0.0, 1.0, sky_dist)) * 0.36;
+      let vert_scrim = mix(0.22, 0.34, smoothstep(0.0, 0.36, screen.y))
+        * (1.0 - smoothstep(0.36, 1.0, screen.y) * 0.52);
+      let dark_scrim = clamp((radial_scrim + vert_scrim) * scrim_amt, 0.0, 0.72);
+      col = mix(col, vec3f(0.035, 0.045, 0.075), dark_scrim);
+    }
+
+    // Liquid glass diagonal specular sheen + mouse light pool + top/left bevel rim.
+    let sheen_amt = sunbird.param.sheen;
+    if (sheen_amt > 0.0) {
+      let diag = clamp(1.0 - (screen.x + screen.y) * 0.85, 0.0, 1.0);
+      col += vec3f(0.85, 0.94, 1.0) * diag * 0.055 * sheen_amt;
+
+      let d_mouse = distance(pos.xy, sunbird.mouse) / (380.0 * sunbird.scale);
+      let pool = exp(-d_mouse * d_mouse * 2.8) * (0.045 + 0.04 * sunbird.mouse_down);
+      col += sunbird.param.accent * pool * sheen_amt;
+
+      let edge = 1.5 * sunbird.scale;
+      let rim = max(1.0 - pos.y / edge, 0.0) * 0.24
+        + max(1.0 - pos.x / (edge * 32.0), 0.0) * 0.035;
+      col += vec3f(rim) * sheen_amt;
+    }
+
+    // Subtle mention pulse along the accent rim.
+    if (sunbird.mention < 2.0) {
+      let pulse = exp(-sunbird.mention * 2.2) * 0.14;
+      let border_dist = min(min(screen.x, 1.0 - screen.x), min(screen.y, 1.0 - screen.y));
+      col += sunbird.param.accent * smoothstep(0.04, 0.0, border_dist) * pulse;
+    }
+
+    // Focus dim & 8-bit dither.
+    col *= 0.90 + 0.10 * sunbird.focused;
+    col += (hash21(pos.xy + fract(t)) - 0.5) / 255.0;
+    return vec4f(clamp(col, vec3f(0.0), vec3f(1.0)), 1.0);
+  }
+}
