@@ -24,9 +24,9 @@
   --app-frame-background: rgb(0 0 0 / 0%);
 
   /* --- BROAD SURFACES & GLASS TRANSLUCENCY --- */
-  --bg-tertiary: rgb(10 14 23 / 10%);
-  --bg-secondary: rgb(15 20 26 / 12%);
-  --bg-primary: rgb(15 20 26 / 8%);
+  --bg-tertiary: rgb(10 14 23 / 4%);
+  --bg-secondary: rgb(15 20 26 / 6%);
+  --bg-primary: rgb(15 20 26 / 4%);
   --bg-elevated: rgb(17 22 29 / 84%);
   --modal-background: rgb(17 22 29 / 88%);
   --modal-footer-background: rgb(15 20 26 / 68%);
@@ -39,19 +39,19 @@
   --radius-scale: var(--param-corners);
 
   /* --- EXPLICIT MANA OVERRIDES --- */
-  --background-secondary-alt: rgb(14 19 27 / 14%);
-  --card-background-default: rgb(255 255 255 / 7%);
-  --card-primary-bg: rgb(255 255 255 / 7%);
-  --card-secondary-bg: rgb(255 255 255 / 5%);
-  --chat-input-container-background: rgb(255 255 255 / 11%);
-  --channeltextarea-background: rgb(255 255 255 / 11%);
-  --input-background-default: rgb(255 255 255 / 11%);
-  --input-border-default: rgb(255 255 255 / 26%);
+  --background-secondary-alt: rgb(14 19 27 / 8%);
+  --card-background-default: rgb(255 255 255 / 5%);
+  --card-primary-bg: rgb(255 255 255 / 5%);
+  --card-secondary-bg: rgb(255 255 255 / 3%);
+  --chat-input-container-background: rgb(255 255 255 / 9%);
+  --channeltextarea-background: rgb(255 255 255 / 9%);
+  --input-background-default: rgb(255 255 255 / 9%);
+  --input-border-default: rgb(255 255 255 / 24%);
 
-  --background-modifier-hover: rgb(255 255 255 / 9%);
-  --background-modifier-active: rgb(255 255 255 / 13%);
-  --background-modifier-selected: rgb(255 255 255 / 16%);
-  --background-modifier-accent: rgb(255 255 255 / 22%);
+  --background-modifier-hover: rgb(0 0 0 / 0%);
+  --background-modifier-active: rgb(255 255 255 / 10%);
+  --background-modifier-selected: rgb(255 255 255 / 14%);
+  --background-modifier-accent: rgb(255 255 255 / 20%);
 
   --button-filled-brand-background: var(--param-accent);
   --button-filled-brand-text: #000000;
@@ -76,22 +76,36 @@
   --app-border-frame: rgb(255 255 255 / 26%);
 
   /* --- ELEMENT RULE PALETTE --- */
-  --glass-rim: rgb(255 255 255 / 32%);
-  --glass-rim-subtle: rgb(255 255 255 / 14%);
-  --glass-msg-bg: rgb(19 24 32 / 12%);
-  --glass-msg-hover: rgb(28 34 44 / 22%);
-  --glass-panel-bg: rgb(19 24 32 / 18%);
-  --glass-composer-bg: rgb(255 255 255 / 10%);
+  --glass-rim: rgb(255 255 255 / 28%);
+  --glass-rim-subtle: rgb(255 255 255 / 12%);
+  --glass-msg-bg: rgb(19 24 32 / 8%);
+  --glass-panel-bg: rgb(19 24 32 / 14%);
+  --glass-composer-bg: rgb(255 255 255 / 8%);
   --glass-watermark: rgb(255 255 255 / 40%);
 }
 
 /* --- GPUI ELEMENT RULES (Sunbird 0.8.2+) --- */
-#rail-nav {
-  background: rgb(12 16 24 / 8%);
+#app-body,
+#app-body > div,
+#rail-nav,
+#rail-list,
+#call-view,
+#call-view > div,
+#call-mount,
+#call-player,
+#call-player-content,
+#call-scrims-chrome,
+#call-video-grid,
+#dm-call-player,
+#dm-call-player-content,
+#stage-call-mount,
+#stage-audience-mount {
+  background: rgb(0 0 0 / 0%);
+  background-tint: #00000000;
 }
 
 #sidebar-nav {
-  background: rgb(15 20 26 / 10%);
+  background: rgb(15 20 26 / 6%);
   border: 1dpx solid var(--glass-rim-subtle);
   border-radius: 20px;
 }
@@ -109,17 +123,14 @@
 }
 
 #chat-pane {
-  background: rgb(15 20 26 / 8%);
+  background: rgb(15 20 26 / 4%);
   border-radius: 20px;
 }
 
 #chat-item {
   background: var(--glass-msg-bg);
   border-radius: 12px;
-}
-
-#chat-item:hover {
-  background: var(--glass-msg-hover);
+  background-tint: #00000000;
 }
 
 #composer-backing {
@@ -131,10 +142,7 @@
 
 #dm-list {
   border-radius: 14px;
-}
-
-#dm-list:hover {
-  background: rgb(255 255 255 / 10%);
+  background-tint: #00000000;
 }
 
 #member-list {
@@ -186,18 +194,14 @@
     let screen = pos.xy / res;
     let t = sunbird.time;
 
-    // Cover-fit UVs for the 1080p dusk wallpaper, plus subtle SVG-style liquid refraction.
+    // Cover-fit UVs for the 1080p dusk wallpaper, plus gentle ambient liquid drift (no mouse hover).
     var uv = sunbird_cover(pos.xy);
     let refract_amt = sunbird.param.refraction * 0.0045;
     if (refract_amt > 0.0) {
       let n_uv = screen * vec2f(4.5, 3.0) + vec2f(t * 0.02, -t * 0.015);
       let dx = noise(n_uv) - 0.5;
       let dy = noise(n_uv + vec2f(19.3, 7.1)) - 0.5;
-      let m_delta = (pos.xy - sunbird.mouse) / max(res.y, 1.0);
-      let m_dist = length(m_delta);
-      let m_dir = select(vec2f(0.0), m_delta / max(m_dist, 0.0001), m_dist > 0.0001);
-      let lens = exp(-m_dist * m_dist * 14.0) * 0.012 * sunbird.param.refraction;
-      uv += vec2f(dx, dy) * refract_amt - m_dir * lens;
+      uv += vec2f(dx, dy) * refract_amt;
     }
 
     // 12-tap Golden-angle disc blur matching --app-blur (screen-pixel accurate).
@@ -238,15 +242,11 @@
       col = mix(col, vec3f(0.04, 0.05, 0.08), dark_scrim);
     }
 
-    // Liquid glass diagonal specular sheen + mouse light pool + top/left bevel rim.
+    // Liquid glass diagonal specular sheen + top/left bevel rim (no cursor glow).
     let sheen_amt = sunbird.param.sheen;
     if (sheen_amt > 0.0) {
       let diag = clamp(1.0 - (screen.x + screen.y) * 0.85, 0.0, 1.0);
       col += vec3f(0.85, 0.94, 1.0) * diag * 0.055 * sheen_amt;
-
-      let d_mouse = distance(pos.xy, sunbird.mouse) / (380.0 * sunbird.scale);
-      let pool = exp(-d_mouse * d_mouse * 2.8) * (0.045 + 0.04 * sunbird.mouse_down);
-      col += sunbird.param.accent * pool * sheen_amt;
 
       let edge = 1.5 * sunbird.scale;
       let rim = max(1.0 - pos.y / edge, 0.0) * 0.24
